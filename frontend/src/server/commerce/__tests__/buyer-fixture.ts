@@ -42,7 +42,7 @@ export function buyerFixture() {
       currency: "gbp", amount_subtotal: 900, amount_total: 1080,
       total_details: { amount_tax: 180, amount_discount: 0, amount_shipping: 0 },
       automatic_tax: { enabled: true, status: "complete" }, payment_intent: intentId,
-      metadata: { agent_shop_order_id: currentId, offer_id: KIT, offer_version: "2026.10.1" },
+      metadata: { agent_shop_order_id: currentId, offer_id: KIT, offer_version: "2026.10.1", terms_version: POLICY_VERSION },
       line_items: { data: [{ price: { id: "price_123456789012" }, quantity: 1 }] },
       customer_details: { email: "buyer@example.invalid" },
     });
