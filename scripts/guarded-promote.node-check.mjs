@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { activeVersion, verifyCandidateMetadata, guardedPromote } from "./guarded-promote.mjs";
 import { loadReleaseExpectation, verifyPublicCommerce } from "./commerce-release-policy.mjs";
+import {expectedPublicDiscoveryCounts} from "./public-discovery-release-policy.mjs";
 
 const old = "11111111-1111-4111-8111-111111111111";
 const next = "22222222-2222-4222-8222-222222222222";
@@ -29,7 +30,7 @@ const publicCommerce = {schemaVersion:1,commerceActive:true,offers:[{
   refundPolicyVersion:selected.approval.refundPolicyVersion,termsUrl:selected.approval.termsUrl,
   licenceUrl:selected.approval.licenceUrl,refundUrl:selected.approval.refundUrl,
 }]};
-const acceptedPublic = {status:"PASS",products:37,externalCapabilities:990,codingBugs:28,
+const acceptedPublic = {status:"PASS",...expectedPublicDiscoveryCounts(),
   ...verifyPublicCommerce(publicCommerce,selected)};
 const good = {
   annotations: {"workers/tag":sha},

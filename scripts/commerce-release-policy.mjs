@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
+import {matchesPublicDiscoveryCounts} from './public-discovery-release-policy.mjs';
 
 const requiredFacts = ['publicBusinessAddress', 'monitoredSupportEmail', 'taxTreatment',
   'liveMerchantProfile', 'buyerContractAndRecovery', 'retentionPolicy'];
@@ -116,7 +117,7 @@ export function verifyPublicCommerce(commerce, expected) {
   return { commerceActive: commerce.commerceActive, privateKitOffer: offer.availability, commerceOffer: safeOfferSummary(offer) };
 }
 export function matchesPublicAcceptance(result, expected) {
-  if (result?.status !== 'PASS' || result.products !== 37 || result.externalCapabilities !== 990 || result.codingBugs !== 28) return false;
+  if (!matchesPublicDiscoveryCounts(result)) return false;
   if (expected.mode === 'disabled') return result.commerceActive === false && result.privateKitOffer === 'planned';
   try {
     verifyPublicCommerce({ schemaVersion: 1, commerceActive: result.commerceActive,
