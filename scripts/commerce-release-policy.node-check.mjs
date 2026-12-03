@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { releaseExpectation, loadReleaseExpectation, merchantFactBlockers, verifyCommerceBindings,
   verifyPublicCommerce, matchesPublicAcceptance, releaseStatus } from './commerce-release-policy.mjs';
+import { expectedPublicDiscoveryCounts } from './public-discovery-release-policy.mjs';
 import { guardedPromote } from './guarded-promote.mjs';
 const id = 'private-production-agent-operating-kit';
 const catalogue = { offers: [{ id, version: '2026.10.1', introductoryUnitAmountPence: 900, currency: 'gbp',
@@ -87,7 +88,7 @@ test('public readback rejects sandbox mode, hidden price changes and wrong polic
   assert.throws(() => verifyPublicCommerce(remote, closed()));
 });
 test('public acceptance reports its actual selected mode rather than forcing disabled', () => {
-  const result = { status: 'PASS', products: 37, externalCapabilities: 990, codingBugs: 28,
+  const result = { status: 'PASS', ...expectedPublicDiscoveryCounts(),
     ...verifyPublicCommerce(remote, live()) };
   assert.ok(matchesPublicAcceptance(result, live()));
   assert.ok(matchesPublicAcceptance(result, loadReleaseExpectation()));
@@ -127,7 +128,7 @@ test('guarded promotion accepts the exact live contract with no sale and still v
   };
   const proof = await guardedPromote({ sha, versionId: next, accountId: '6ddcbcb8474f1a7e460b2f0aabec0e2f',
     token: 'unit-fixture-not-real', fetcher, delay: async () => {}, commerceExpectation: live(),
-    publicVerifier: async () => ({ status: 'PASS', products: 37, externalCapabilities: 990, codingBugs: 28,
+    publicVerifier: async () => ({ status: 'PASS', ...expectedPublicDiscoveryCounts(),
       ...verifyPublicCommerce(remote, live()) }) });
   assert.equal(proof.status, 'PASS'); assert.equal(proof.publicAcceptance.commerceActive, true); assert.equal(writes, 1);
 });
