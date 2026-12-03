@@ -16,6 +16,7 @@ import {
   SUBCONTRACTING_PROVIDER_NAME,
 } from "@/features/agent-discovery/subcontracting-source";
 import { IntegrationNotice } from "@/features/capabilities/IntegrationNotice";
+import { ProductEnquiryBrief } from "@/features/product-detail/components/ProductEnquiryBrief";
 
 export const Route = createFileRoute("/products/$slug")({
   loader: ({ params }) => {
@@ -92,6 +93,9 @@ function ProductDetailPage() {
         <div className="space-y-6">
           <SourceNotice product={product} />
           {product.slug !== SUBCONTRACTING_CAPABILITY_SLUG ? <IntegrationNotice /> : null}
+          {product.slug !== SUBCONTRACTING_CAPABILITY_SLUG ? (
+            <ProductEnquiryBrief key={product.slug} product={product} />
+          ) : null}
           {product.slug === SUBCONTRACTING_CAPABILITY_SLUG ? (
             <section className="rounded-lg border border-border bg-surface p-5">
               <h2 className="font-mono text-xs uppercase tracking-widest text-muted-foreground">

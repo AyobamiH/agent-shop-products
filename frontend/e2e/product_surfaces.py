@@ -75,6 +75,46 @@ async def check_product_page(page, product: dict) -> None:
     check(f"{slug}: page renders the catalogue problem statement", product["problem"][:60] in body)
 
 
+
+async def check_source_enquiry_brief(page) -> None:
+    # No payment, provider request, user details or analytics collection.
+    await page.goto(f"{BASE_URL}/products/website-to-video", wait_until="networkidle")
+    summary = page.get_by_text("Prepare a source-backed enquiry brief", exact=True)
+    await summary.focus()
+    await summary.press("Enter")
+    field = page.get_by_role("textbox", name="Source-backed integration enquiry brief")
+    value = await field.input_value()
+    check("source-backed quote text matches public product",
+          "Website Tour Video" in value
+          and "/products/website-to-video" in value
+          and "No credentials, private customer records" in value
+          and len(value) < 4200)
+    button = page.get_by_role("button", name="Copy enquiry brief", exact=True)
+    await page.evaluate(
+        'Object.defineProperty(navigator, "clipboard", {configurable:true, '
+        'value:{writeText:async value=>{window.__copiedBrief=value}}})'
+    )
+    await button.focus()
+    await button.press("Enter")
+    await page.wait_for_function("() => window.__copiedBrief?.length > 0")
+    captured = await page.evaluate("window.__copiedBrief")
+    check("copy action uses exact source metadata", captured == value)
+    await page.evaluate(
+        'Object.defineProperty(navigator, "clipboard", {configurable:true, '
+        'value:{writeText:async ()=>{throw Error("clipboard denied")}}})'
+    )
+    await button.focus()
+    await button.press("Enter")
+    await page.get_by_role("status").get_by_text(
+        "Select the highlighted text and copy it manually.", exact=True
+    ).wait_for()
+    selected = await field.evaluate(
+        "el => el.selectionStart === 0 && el.selectionEnd === el.value.length"
+    )
+    check("denied clipboard safely selects text", selected)
+
+
+
 async def main() -> None:
     async with async_playwright() as playwright:
         browser = await playwright.chromium.launch(headless=True)
@@ -83,6 +123,7 @@ async def main() -> None:
 
         for product in PRODUCTS:
             await check_product_page(page, product)
+        await check_source_enquiry_brief(page)
 
         status, catalog_body = await read_text(page, "/catalog.json")
         catalog_json = json.loads(catalog_body)

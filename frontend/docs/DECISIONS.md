@@ -141,3 +141,13 @@ retained. Transmit only canonical page location, the fixed source and medium;
 never raw URLs, full referrers or conversation identifiers. The UTM marker
 is a source claim, **not independently verified proof** of a human referral,
 assistant citation, qualified enquiry or payment.
+
+
+## DEC-025 ? Product-specific enquiry preparation (3 December 2026)
+
+Under DEC-008 and DEC-020, existing original product detail pages may show
+an optional, deterministic public-metadata enquiry brief. It is copyable
+by the visitor and never auto-submits to the external implementation provider.
+No tracking event, cross-domain identifier, form authority, new backend,
+commerce status, product data authority or unverified customer claim is added.
+A copied brief is preparation, not a conversion.
