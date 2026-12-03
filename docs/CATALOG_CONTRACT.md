@@ -181,3 +181,12 @@ LLMs may help draft editorial wording, but deterministic validation and source r
 # External acquisition listings and coding bugs
 
 The 9 October owner instruction authorises all names in `capability-inventory.json` in Shop discovery. They remain external metadata, separate from original `products/*` payloads. `capability-acquisition.json` supplies quote-first original integration deliverables and boundaries. `agentic-coding-bugs.json` supplies sanitised stable bug/evidence IDs, failure mechanisms, regression checks and next acceptance. These records do not grant provider access or promote historical/candidate evidence into fresh production verification.
+
+
+## Owner-profile skill imports
+
+The 22 reviewed owner-profile skills and their supporting source files
+retain separate canonical and owner-profile Git blob identities. See
+[3 December 2026 import review and bounded exceptions](OWNER_PROFILE_IMPORT_REVIEW_20261203.md).
+Imported generators are user-invoked source, not Worker start-up jobs.
+Consumers must obtain their own rights to third-party creative assets.
