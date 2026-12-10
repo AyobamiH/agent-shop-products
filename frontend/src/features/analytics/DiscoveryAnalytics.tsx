@@ -9,7 +9,7 @@ import type { DiscoveryRuntime } from "@/lib/analytics/runtime";
 
 export function DiscoveryAnalytics() {
   const router = useRouter();
-  const location = useRouterState({ select: (state) => state.location.href });
+  const location = useRouterState({ select: (state) => state.resolvedLocation?.href });
   const runtime = useRef<DiscoveryRuntime | null>(null);
   const safePage = useRef<((href: string) => SafePage | null) | null>(null);
   const forceDenied = useRef(false);

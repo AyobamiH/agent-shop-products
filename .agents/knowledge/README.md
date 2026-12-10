@@ -19,3 +19,10 @@ The catalogue contract teaches one metadata authority per product: projections a
 Update this map and relevant established docs in the same change when architecture, commands, boundaries, or behavior change. Preserve decision rationale and source-backed lessons; do not paste chat logs, secrets, private host inventories, or stale live-status claims. Record exact revision, checks passed/failed/not run, and unresolved gates in handoffs.
 
 The foundation validator and its fixture tests require Python 3.9 or newer.
+
+Private-kit offer discovery uses the request-local public commerce projection for
+initial HTML as well as the offers GET. Read Nitro Cloudflare bindings from the
+incoming request, not the mutable process-global environment. The SSR context carries only validated
+public offer fields; no raw bindings or private records. The checkout button
+requires successful browser revalidation, and private delivery remains behind
+the existing claim-token boundary. See [frontend architecture](../../frontend/docs/ARCHITECTURE.md).

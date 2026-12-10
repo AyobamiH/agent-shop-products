@@ -4,12 +4,12 @@
   "slug": "gsap",
   "name": "GSAP Runtime Adapter",
   "category": "video-tooling",
-  "summary": "Build seek-safe GSAP timelines, tweens, easing and stagger patterns for HyperFrames compositions.",
+  "summary": "Create a paused GSAP timeline and register it under the composition ID so HyperFrames can seek directly to any frame.",
   "problem": "GSAP animations must be expressed as deterministic timelines so preview and frame rendering agree at arbitrary timestamps.",
   "coreOutcomes": [
     "Author paused timelines and time-positioned tweens",
     "Apply easing, stagger and timeline composition patterns",
-    "Keep animation effects compatible with HyperFrames seeking"
+    "Register the timeline synchronously in window.__timelines using the exact data-composition-id so the renderer can find it on a backwards seek"
   ],
   "requirements": [
     "A HyperFrames composition",

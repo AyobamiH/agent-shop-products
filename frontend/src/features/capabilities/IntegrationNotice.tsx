@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { acquisitionPolicy } from "@/domain/capabilities/repository";
 import { SUBCONTRACTING_CAPABILITY_QUOTE_URL } from "@/features/agent-discovery/subcontracting-source";
 
@@ -37,12 +38,12 @@ export function IntegrationNotice({
           Read the integration brief JSON
         </a>
       ) : null}
-      <a
-        href="/integration-services"
+      <Link
+        to="/integration-services"
         className="mt-3 block text-xs text-primary underline underline-offset-4"
       >
         How scoping, payment and delivery are separated
-      </a>
+      </Link>
       <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
         Provider accounts, external implementations and host privileges are outside the offer. A
         request is subject to feasibility and acceptance; discovery establishes no purchase or

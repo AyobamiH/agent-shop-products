@@ -877,12 +877,12 @@
       "slug": "gsap",
       "name": "GSAP Runtime Adapter",
       "category": "video-tooling",
-      "summary": "Build seek-safe GSAP timelines, tweens, easing and stagger patterns for HyperFrames compositions.",
+      "summary": "Create a paused GSAP timeline and register it under the composition ID so HyperFrames can seek directly to any frame.",
       "problem": "GSAP animations must be expressed as deterministic timelines so preview and frame rendering agree at arbitrary timestamps.",
       "coreOutcomes": [
         "Author paused timelines and time-positioned tweens",
         "Apply easing, stagger and timeline composition patterns",
-        "Keep animation effects compatible with HyperFrames seeking"
+        "Register the timeline synchronously in window.__timelines using the exact data-composition-id so the renderer can find it on a backwards seek"
       ],
       "requirements": [
         "A HyperFrames composition",
@@ -2062,12 +2062,12 @@
       "slug": "waapi",
       "name": "Web Animations API Runtime Adapter",
       "category": "video-tooling",
-      "summary": "Use Web Animations API playback state as a seek-driven adapter for HyperFrames compositions.",
-      "problem": "Native browser animations can keep advancing independently of the frame timestamp requested by a video renderer.",
+      "summary": "Render repeatable frames in HyperFrames by pausing Web Animations API playback and setting Animation.currentTime from the requested frame timestamp.",
+      "problem": "When a renderer seeks backwards, a wall-clock animation can show a different position for the same frame. The HyperFrames adapter drives the animation from the requested time in milliseconds.",
       "coreOutcomes": [
         "Create Web Animations API effects for composition elements",
         "Set animation current time from the requested composition time",
-        "Check repeatable output when seeking between frames"
+        "Check repeatability by rendering a frame, seeking forwards, then returning to the original frame and comparing its transform and opacity"
       ],
       "requirements": [
         "A HyperFrames composition",

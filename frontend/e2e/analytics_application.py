@@ -140,20 +140,41 @@ async def application_acceptance(browser):
     await context.close()
     # ChatGPT Search links carry the fixed official UTM source even where
     # browsers omit cross-site document.referrer. Do not forward raw URL data.
-    context, tags = await application_context(browser)
-    page = await context.new_page()
-    await page.goto(ORIGIN + '/shop?utm_source=chatgpt.com', wait_until='networkidle')
-    await expect(page.get_by_role('region', name='Analytics preferences')).to_be_visible()
-    assert not tags
-    await activate(page, page.get_by_role('button', name='Allow analytics', exact=True))
-    await wait_for_condition(page, "(window.__gaCommands || []).some(x=>x[0]==='event')")
-    commands = await page.evaluate("window.__gaCommands")
-    event = next(c[2] for c in commands if c[0] == 'event')
-    config = next(c[2] for c in commands if c[0] == 'config')
-    assert event['discovery_source'] == config['campaign_source'] == 'chatgpt.com'
-    assert event['discovery_medium'] == config['campaign_medium'] == 'referral'
-    assert event['page_location'] == ORIGIN + '/shop'
-    assert event['page_referrer'] == '' and config['ignore_referrer'] is True
-    assert 'utm_source=' not in str(commands)
-    assert len(tags) == 1
-    await context.close()
+    for path, integration_link in [
+        ('/shop', 'see professional integration'),
+        ('/products/waapi', 'How scoping, payment and delivery are separated'),
+    ]:
+        context, tags = await application_context(browser)
+        page = await context.new_page()
+        await page.goto(ORIGIN + path + '?utm_source=chatgpt.com', wait_until='networkidle')
+        await expect(page.get_by_role('region', name='Analytics preferences')).to_be_visible()
+        assert not tags
+        await activate(page, page.get_by_role('button', name='Allow analytics', exact=True))
+        await wait_for_condition(page, "(window.__gaCommands || []).some(x=>x[0]==='event')")
+        commands = await page.evaluate("window.__gaCommands")
+        event = next(c[2] for c in commands if c[0] == 'event')
+        config = next(c[2] for c in commands if c[0] == 'config')
+        assert event['discovery_source'] == config['campaign_source'] == 'chatgpt.com'
+        assert event['discovery_medium'] == config['campaign_medium'] == 'referral'
+        assert event['page_location'] == ORIGIN + path
+        assert event['page_referrer'] == '' and config['ignore_referrer'] is True
+        assert 'utm_source=' not in str(commands)
+        assert len(tags) == 1
+        await page.get_by_role('link', name=integration_link, exact=True).click()
+        await page.wait_for_url(ORIGIN + '/integration-services')
+        await wait_for_condition(page, """window.__gaCommands?.some(
+            c => c[0] === 'event' && c[1] === 'page_view' &&
+                 c[2].page_location.endsWith('/integration-services') &&
+                 c[2].discovery_source === 'chatgpt.com')""")
+        await page.evaluate("document.addEventListener('click', e => { if (e.target.closest('a[data-discovery-event=quote_click]')) e.preventDefault() })")
+        await activate(page, page.get_by_role('link', name='Request a scoped integration quote', exact=True))
+        quote = next(e for e in await events(page) if e['name'] == 'quote_click')
+        assert quote['params']['discovery_source'] == 'chatgpt.com'
+        assert quote['params']['discovery_medium'] == 'referral'
+        await activate(page, page.get_by_role('button', name='Analytics settings', exact=True))
+        async with page.expect_navigation(wait_until='networkidle'):
+            await activate(page, page.get_by_role('button', name='Reject analytics', exact=True))
+        loads = len(tags)
+        await page.reload(wait_until='networkidle')
+        assert len(tags) == loads and not await events(page)
+        await context.close()

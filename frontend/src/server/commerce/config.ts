@@ -80,6 +80,12 @@ export function publicOffers(env: CommerceEnv): Record<string, unknown>[] {
   });
 }
 
+/** One request-local public projection, shared by the JSON API and SSR. */
+export function publicOfferCatalogue(env: CommerceEnv) {
+  const offers = publicOffers(env);
+  return { schemaVersion: 1, offers, commerceActive: offers.some((offer) => offer["availability"] === "purchase_available") };
+}
+
 // A public source record NEVER turns into a live offer just because it has a price-looking field.
 // The complete merchant-approved record lives in an owner-controlled runtime setting.
 export function approvedOffer(env: CommerceEnv, id: string): ApprovedOffer | null {

@@ -1,15 +1,27 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link, Outlet, useMatchRoute } from "@tanstack/react-router";
+import { getGlobalStartContext } from "@tanstack/react-start";
 import { PageShell } from "@/components/layout/PageShell";
 import { SectionHeading } from "@/components/layout/SectionHeading";
 import { buildPageHead } from "@/lib/seo/meta";
-import { KIT_ID, parseKitCatalogue, verifiedCheckoutRedirect, type KitOffer } from "@/features/commercial/kit-offer";
+import { KIT_ID, isKitOfferPage, parseKitCatalogue, verifiedCheckoutRedirect, type KitOffer, type VerifiedCatalogue } from "@/features/commercial/kit-offer";
 
 type CheckoutReceipt = { orderId: string; claimToken: string; checkoutUrl: string };
 const OFFER_URL = "/api/v1/commerce/offers";
 const PLANNED_PRICE_LABEL = "Planned introductory price: £9 one-off.";
 
+function initialKitOffer(): VerifiedCatalogue | null | undefined {
+  // Browser navigation still uses the existing offers GET; SSR uses only the
+  // request-local public projection supplied by the Worker, never raw bindings.
+  if (typeof window !== "undefined") return undefined;
+  try {
+    const context = getGlobalStartContext() as { kitOfferSnapshot?: VerifiedCatalogue | null } | undefined;
+    return context?.kitOfferSnapshot ?? null;
+  } catch { return null; }
+}
+
 export const Route = createFileRoute("/private-kits")({
+  loader: ({ location }) => isKitOfferPage(location.pathname) ? initialKitOffer() : undefined,
   head: () => buildPageHead({
     title: "Private execution kits — Agent Shop",
     description: "Explore the Private Production Agent Operating Kit, its contents, licence, support and availability.",
@@ -24,12 +36,14 @@ function PrivateKitsLayout() {
 }
 
 function PrivateKitsPage() {
-  const [offer, setOffer] = useState<KitOffer | null>(null);
-  const [loading, setLoading] = useState(true);
+  const initial = Route.useLoaderData();
+  const [offer, setOffer] = useState<KitOffer | null>(initial?.offer ?? null);
+  const [loading, setLoading] = useState(initial === undefined);
+  const [revalidated, setRevalidated] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [commerceActive, setCommerceActive] = useState(false);
-  const [offerLookupFailed, setOfferLookupFailed] = useState(false);
+  const [commerceActive, setCommerceActive] = useState(initial?.commerceActive ?? false);
+  const [offerLookupFailed, setOfferLookupFailed] = useState(initial === null);
 
   useEffect(() => {
     const abort = new AbortController();
@@ -39,7 +53,10 @@ function PrivateKitsPage() {
         return response.json() as Promise<unknown>;
       })
       .then((data) => {
+        if (abort.signal.aborted) return;
         const catalogue = parseKitCatalogue(data);
+        setOfferLookupFailed(false);
+        setRevalidated(true);
         setCommerceActive(catalogue.commerceActive);
         setOffer(catalogue.offer);
         setLoading(false);
@@ -47,6 +64,9 @@ function PrivateKitsPage() {
       .catch(() => {
         if (!abort.signal.aborted) {
           setOfferLookupFailed(true);
+          setRevalidated(false);
+          setOffer(null);
+          setCommerceActive(false);
           setError("Availability is temporarily unavailable. Please try again. No payment has been started.");
           setLoading(false);
         }
@@ -60,7 +80,7 @@ function PrivateKitsPage() {
     : null;
 
   async function beginPurchase() {
-    if (!available || busy) return;
+    if (!available || !revalidated || busy) return;
     setBusy(true);
     setError("");
     try {
@@ -148,7 +168,7 @@ function PrivateKitsPage() {
                     <a href={offer?.licenceUrl} className="underline">Kit licence</a>
                     <a href={offer?.refundUrl} className="underline">Refunds and cancellation</a>
                   </div>
-                  <button type="button" disabled={busy} onClick={beginPurchase}
+                  <button type="button" disabled={busy || !revalidated} onClick={beginPurchase}
                     className="mt-4 min-h-11 rounded-md bg-primary px-5 py-3 text-sm font-medium text-white disabled:opacity-60">
                     {busy ? "Opening secure checkout…" : "Continue to secure checkout"}
                   </button>

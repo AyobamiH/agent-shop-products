@@ -21,7 +21,10 @@ async def main():
         initial = await page.request.get(BASE + '/private-kits')
         assert initial.status == 200
         initial_html = await initial.text()
-        assert 'Checking current kit availability and price.' in initial_html
+        # The deliberately closed fixture must now be truthful even without JavaScript.
+        assert 'Private-kit checkout is not yet open' in initial_html
+        assert 'Planned introductory price:' in initial_html
+        assert 'Checking current kit availability and price.' not in initial_html
         assert 'A proposed private execution pack' not in initial_html
         assert 'Once purchases open' not in initial_html
         assert 'What is different from the free public reference?' in initial_html
