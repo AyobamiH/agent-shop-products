@@ -112,6 +112,7 @@ const commerceAcceptance = verifyPublicCommerce(commerce, loadReleaseExpectation
 const commercialGuidanceAcceptance = verifyCommercialGuidance({
   agentsText: agentsTxt.text,
   llmsText: llmsTxt.text,
+  catalogue: commerce,
   privateKitHtml: privateKitPage.text,
   canonicalOrigin,
 });
