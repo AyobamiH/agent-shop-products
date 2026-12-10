@@ -20,7 +20,11 @@ export type KitOffer = {
   buyerRequirements?: string[];
 };
 
-type VerifiedCatalogue = { offer: KitOffer; commerceActive: boolean };
+export type VerifiedCatalogue = { offer: KitOffer; commerceActive: boolean };
+
+export function isKitOfferPage(path: string): boolean {
+  return path === "/private-kits" || path === "/private-kits/";
+}
 const ORIGIN = "https://agents.proofandstate.com";
 const APPROVED_LEGAL_VERSION = "2026-10-16.1";
 const LEGAL = {

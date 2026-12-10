@@ -18,11 +18,14 @@ describe("Nitro/TanStack Cloudflare worker environment boundary", () => {
       globalEnv.__env__ = before;
     }
   });
-  it("reads Nitro adapter-bound env per request rather than requiring fetch's second argument", async () => {
+  it("reads Nitro adapter-bound env from the incoming Request", async () => {
     const before = globalEnv.__env__;
     try {
-      globalEnv.__env__ = { COMMERCE_ENABLED: "false", COMMERCE_MODE: "test" };
-      const response = await appServer.fetch(new Request(offersURL), undefined, undefined);
+      delete globalEnv.__env__;
+      const request = Object.assign(new Request(offersURL), {
+        runtime: { cloudflare: { env: { COMMERCE_ENABLED: "false", COMMERCE_MODE: "test" } } },
+      });
+      const response = await appServer.fetch(request, undefined, undefined);
       expect(response.status).toBe(200);
       expect((await response.json()).commerceActive).toBe(false);
     } finally {

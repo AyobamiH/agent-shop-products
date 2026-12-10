@@ -190,3 +190,18 @@ Root commerce/integration-packages.json authors package discovery, independent o
 ## Discovery measurement boundary
 
 `lib/analytics` separates public configuration admission, consent storage, canonical event projection, runtime state and Google transport. `features/analytics` composes the optional preferences UI and router lifecycle; inactive deployments lazy-load no measurement runtime. Domain repositories validate public IDs before event construction. Unsafe paths or parameters deny measurement rather than entering analytics. The website `/privacy` notice is versioned independently from commercial policies. See the root discovery measurement runbook for activation and funnel-evidence requirements.
+
+## Request-scoped private-kit availability rendering
+
+The public private-kit page obtains its initial offer state from the same
+request-local public projection as the commerce offers GET. The inner SSR
+service reads the Nitro Cloudflare adapter's bindings from the incoming Request
+(runtime.cloudflare.env), never from the mutable global __env__. Only the validated
+public catalogue enters TanStack's SSR request context; raw Worker bindings,
+provider identifiers, order state and private delivery information do not.
+The HTML response is private/no-store. Browser navigation and hydration retain
+the existing GET revalidation; checkout is disabled until that revalidation
+succeeds. Unknown or invalid offer responses do not assert confirmed closure or
+enable payment. The checkout handler remains the payment authority. The
+completion route does not receive the offer snapshot. This is a discovery
+rendering change, not commerce activation or customer purchase evidence.

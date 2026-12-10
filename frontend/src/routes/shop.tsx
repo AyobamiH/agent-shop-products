@@ -58,9 +58,9 @@ function ShopPage() {
       <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">
         Public records are inspectable but are not paid licences or installed tools. For reviewed
         implementation work and quote-first commercial terms,{" "}
-        <a href="/integration-services" className="text-primary underline underline-offset-4">
+        <Link to="/integration-services" className="text-primary underline underline-offset-4">
           see professional integration
-        </a>
+        </Link>
         .
       </p>
       <p className="mt-3 max-w-2xl text-sm text-muted-foreground">

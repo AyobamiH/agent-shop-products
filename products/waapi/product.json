@@ -4,12 +4,12 @@
   "slug": "waapi",
   "name": "Web Animations API Runtime Adapter",
   "category": "video-tooling",
-  "summary": "Use Web Animations API playback state as a seek-driven adapter for HyperFrames compositions.",
-  "problem": "Native browser animations can keep advancing independently of the frame timestamp requested by a video renderer.",
+  "summary": "Render repeatable frames in HyperFrames by pausing Web Animations API playback and setting Animation.currentTime from the requested frame timestamp.",
+  "problem": "When a renderer seeks backwards, a wall-clock animation can show a different position for the same frame. The HyperFrames adapter drives the animation from the requested time in milliseconds.",
   "coreOutcomes": [
     "Create Web Animations API effects for composition elements",
     "Set animation current time from the requested composition time",
-    "Check repeatable output when seeking between frames"
+    "Check repeatability by rendering a frame, seeking forwards, then returning to the original frame and comparing its transform and opacity"
   ],
   "requirements": [
     "A HyperFrames composition",

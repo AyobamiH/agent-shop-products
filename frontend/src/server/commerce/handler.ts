@@ -1,4 +1,4 @@
-import { CommerceFailure, publicOffers } from "./config";
+import { CommerceFailure, publicOfferCatalogue } from "./config";
 import type { CommerceEnv } from "./config";
 import { methodNotAllowed, reply } from "./shared";
 import { checkout } from "./checkout";
@@ -18,7 +18,7 @@ export async function handleCommerceRequest(
   try {
     if (path === PREFIX + "offers") {
       if (request.method !== "GET") return methodNotAllowed("GET");
-      return reply({ schemaVersion: 1, offers: publicOffers(env), commerceActive: Boolean(publicOffers(env).some((o) => o["availability"] === "purchase_available")) });
+      return reply(publicOfferCatalogue(env));
     }
     if (path === PREFIX + "checkout") {
       if (request.method !== "POST") return methodNotAllowed("POST");

@@ -2,7 +2,7 @@
   "schemaVersion": "1.0.0",
   "recordKind": "catalogue-sync-record",
   "localRole": "synced-projection",
-  "syncedOn": "2026-11-22",
+  "syncedOn": "2026-12-10",
   "productCount": 59,
   "upstream": {
     "repository": "AyobamiH/agent-shop-products",

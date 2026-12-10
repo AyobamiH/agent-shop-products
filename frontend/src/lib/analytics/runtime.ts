@@ -29,21 +29,31 @@ export class DiscoveryRuntime {
       return;
     }
     // Do not even read a referrer without consent or on excluded paths.
-    if (!discoveryEvent(href, "page_view")) {
+    let page = discoveryEvent(href, "page_view", undefined, this.assistantSource);
+    if (!page) {
       this.pause();
       this.lastPage = "";
       return;
     }
     if (!this.referralClassified) {
       // A referring URL is used only locally and discarded immediately.
-      try {
-        this.assistantSource = classifyAssistantReferrer(this.getReferrer());
-      } catch {
-        this.assistantSource = null;
+      if (
+        page.parameters["discovery_source"] === "chatgpt.com" &&
+        page.parameters["discovery_medium"] === "referral"
+      ) {
+        this.assistantSource = "chatgpt.com";
+      } else {
+        try {
+          this.assistantSource = classifyAssistantReferrer(this.getReferrer());
+        } catch {
+          this.assistantSource = null;
+        }
+        if (this.assistantSource) {
+          page = discoveryEvent(href, "page_view", undefined, this.assistantSource)!;
+        }
       }
       this.referralClassified = true;
     }
-    const page = discoveryEvent(href, "page_view", undefined, this.assistantSource)!;
     if (!this.active) {
       this.transport.start(id, page);
       this.active = true;

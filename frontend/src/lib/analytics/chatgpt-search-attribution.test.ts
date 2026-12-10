@@ -93,5 +93,18 @@ describe("official ChatGPT search source parameter", () => {
     });
     expect(JSON.stringify(commands)).not.toContain("utm_source=");
     expect(JSON.stringify(commands)).not.toContain("utm_source%3D");
+    runtime.pause();
+    runtime.event(origin + "/integration-services", "granted", "quote_click");
+    const quote = layer.map((x) => Array.from(x)).find((v) => v[1] === "quote_click");
+    expect(quote?.[2]).toMatchObject({
+      discovery_source: "chatgpt.com",
+      discovery_medium: "referral",
+      page_location: origin + "/integration-services",
+    });
+    runtime.update(origin + "/integration-services", "denied");
+    runtime.update(origin + "/integration-services", "granted");
+    expect(layer.map((x) => Array.from(x)).at(-1)?.[2]).toMatchObject({
+      discovery_source: "unattributed",
+    });
   });
 });
